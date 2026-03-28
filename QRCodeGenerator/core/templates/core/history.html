@@ -1,0 +1,180 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}History | QRGen{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-content">
+        <h1 class="hero-title">Your QR History</h1>
+        <p class="hero-subtitle">Keep track of everything you've generated and scanned.</p>
+    </div>
+</section>
+
+<section class="main-content">
+    <div class="container">
+        {% if actions %}
+        <div class="history-grid">
+            {% for action in actions %}
+            <div class="card history-card">
+                <div class="history-header">
+                    <span class="badge {% if action.action_type == 'GENERATED' %}badge-generated{% else %}badge-scanned{% endif %}">
+                        {{ action.get_action_type_display }}
+                    </span>
+                    <span class="history-date">{{ action.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="history-body">
+                    <p class="history-content">{{ action.content }}</p>
+                    {% if action.image_url %}
+                    <div class="history-image">
+                        <img src="{{ action.image_url }}" alt="QR Code">
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="history-footer">
+                    {% if action.image_url %}
+                    <a href="{{ action.image_url }}" class="btn btn-secondary btn-sm" download>
+                        <i class="fa-solid fa-download"></i> Download
+                    </a>
+                    {% endif %}
+                    <button class="btn btn-icon btn-sm copy-btn" data-content="{{ action.content }}">
+                        <i class="fa-solid fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card empty-history">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <h3>No history yet</h3>
+            <p>Generated and scanned QR codes will appear here.</p>
+            <a href="{% url 'core:home' %}" class="btn btn-primary">Start Generating</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 4rem;
+}
+
+.history-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-generated {
+    background-color: rgba(99, 102, 241, 0.1);
+    color: var(--primary-color);
+}
+
+.badge-scanned {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.history-date {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.history-body {
+    flex-grow: 1;
+    margin-bottom: 1.5rem;
+}
+
+.history-content {
+    font-weight: 500;
+    word-break: break-all;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.history-image {
+    text-align: center;
+    background: #f1f5f9;
+    padding: 1rem;
+    border-radius: 0.5rem;
+}
+
+.history-image img {
+    max-width: 100px;
+    height: auto;
+}
+
+.history-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-secondary);
+}
+
+.empty-history i {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.3;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.copy-btn:hover {
+    color: var(--primary-color);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const content = btn.getAttribute('data-content');
+        navigator.clipboard.writeText(content).then(() => {
+            const icon = btn.querySelector('i');
+            icon.classList.remove('fa-copy');
+            icon.classList.add('fa-check');
+            setTimeout(() => {
+                icon.classList.remove('fa-check');
+                icon.classList.add('fa-copy');
+            }, 2000);
+        });
+    });
+});
+</script>
+{% endblock %}

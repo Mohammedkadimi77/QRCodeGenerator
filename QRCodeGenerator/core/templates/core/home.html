@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Generate QR Code | QRGen{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-content">
+        <h1 class="hero-title">Create your custom QR Code in seconds</h1>
+        <p class="hero-subtitle">Fast, free, and beautiful QR codes for everyone.</p>
+    </div>
+</section>
+
+<section class="main-content">
+    <div class="container generator-container">
+        <div class="card generator-card">
+            <h2 class="card-title">Settings</h2>
+            <form id="qr-form" class="qr-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="content">Text or URL</label>
+                    <input type="text" id="content" name="content" class="form-control" placeholder="Enter text or URL here..." required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fill_color">Foreground Color</label>
+                        <input type="color" id="fill_color" name="fill_color" value="#000000" class="form-control color-picker">
+                    </div>
+                    <div class="form-group">
+                        <label for="back_color">Background Color</label>
+                        <input type="color" id="back_color" name="back_color" value="#ffffff" class="form-control color-picker">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="box_size">Size</label>
+                        <input type="number" id="box_size" name="box_size" value="10" min="1" max="50" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="border">Border</label>
+                        <input type="number" id="border" name="border" value="4" min="0" max="20" class="form-control">
+                    </div>
+                </div>
+
+                <button type="submit" id="generate-btn" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    Generate QR Code
+                </button>
+            </form>
+        </div>
+
+        <div class="card preview-card">
+            <h2 class="card-title">Preview</h2>
+            <div id="preview-container" class="preview-container">
+                <div id="placeholder-qr" class="placeholder-qr">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <p>Enter content and click generate</p>
+                </div>
+                <img id="qr-preview" class="qr-img hidden" src="" alt="QR Code Preview">
+            </div>
+            <div class="preview-actions hidden" id="preview-actions">
+                <a href="#" id="download-btn" class="btn btn-secondary btn-block" download="qrcode.png">
+                    <i class="fa-solid fa-download"></i>
+                    Download PNG
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
